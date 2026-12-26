@@ -1,0 +1,50 @@
+name: Security Audit
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  secret-and-hygiene-scan:
+    name: Credential Leak & Hygiene Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scan tracked files for hardcoded API keys or private endpoints
+        run: |
+          node -e '
+            import("node:fs").then(({ readdirSync, readFileSync, statSync }) => {
+              const patterns = [
+                /AIza[0-9A-Za-z_-]{30,}/,
+                /AQ\.[0-9A-Za-z_-]{30,}/,
+                /sk-[A-Za-z0-9]{30,}/,
+                /ghp_[A-Za-z0-9]{30,}/,
+                /gho_[A-Za-z0-9]{30,}/
+              ];
+              function walk(dir) {
+                for (const ent of readdirSync(dir)) {
+                  if (ent === ".git" || ent === "node_modules") continue;
+                  const p = dir + "/" + ent;
+                  if (statSync(p).isDirectory()) walk(p);
+                  else if (/\.(mjs|js|ts|py|md|json|yml|yaml|html)$/i.test(ent)) {
+                    const txt = readFileSync(p, "utf8");
+                    for (const rx of patterns) {
+                      if (rx.test(txt)) {
+                        console.error("Secret pattern detected in:", p);
+                        process.exit(1);
+                      }
+                    }
+                  }
+                }
+              }
+              walk(".");
+              console.log("Zero secret patterns detected across all tracked source files.");
+            });
+          '

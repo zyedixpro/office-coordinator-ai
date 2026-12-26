@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Node ${{ matrix.node }} • Syntax, UI Bundle & Unit Tests
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ["22"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Regenerate & verify multi-role UI bundle
+        run: python3 scripts/generate_ui_bundle.py
+
+      - name: Verify ES module syntax
+        run: npm run check:syntax
+
+      - name: Run unit & state-machine test suite
+        run: npm test
