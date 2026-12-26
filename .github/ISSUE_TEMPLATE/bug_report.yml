@@ -1,0 +1,32 @@
+name: Bug Report
+description: Report a reproducible bug in the Edge Worker, Voice Router, or Win32 Desktop Client
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - Edge Worker & D1 Storage (src/)
+        - Multimodal Voice / TTS Engine (src/ai-engine.mjs)
+        - Zero-Spam Deadline & Alerts State Machine (src/alerts-engine.mjs)
+        - Multi-Role Web SPA (scripts/generate_ui_bundle.py)
+        - Native Win32 WebView2 Desktop Suite & Offline Vault (desktop-win32/)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open Executive 1 Dashboard...
+        2. Record voice instruction...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+    validations:
+      required: true

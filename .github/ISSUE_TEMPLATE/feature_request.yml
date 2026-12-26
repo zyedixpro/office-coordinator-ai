@@ -1,0 +1,19 @@
+name: Feature / Architecture Proposal
+description: Propose a new model adapter, desktop client target, or workflow integration
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What operational friction does this solve for voice-first teams?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Architecture
+      description: Describe any API, D1 schema, or desktop client changes required.
+    validations:
+      required: true

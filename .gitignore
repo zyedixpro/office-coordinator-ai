@@ -1,0 +1,14 @@
+node_modules/
+.cloudflare/
+pages-dist/
+dist/
+build_tmp/
+wv2_sdk/
+Office_Offline_Memory/
+*.env
+.env.*
+cloudflare.config.ts
+desktop-win32/config.local.json
+*.log
+.DS_Store
+Thumbs.db
